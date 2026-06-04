@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes - CRM Innovacion</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="d-flex">
+  <div class="sidebar p-3">
+    <h2 class="text-white text-center mb-4">CRM</h2>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-2"><a href="dashboard.html" class="nav-link text-white"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+      <li class="nav-item mb-2"><a href="clientes.html" class="nav-link text-white active"><i class="bi bi-people-fill"></i>Clientes</a></li>
+      <li class="nav-item mb-2"><a href="oportunidades.html" class="nav-link text-white"><i class="bi bi-briefcase-fill"></i>Oportunidades</a></li>
+      <li class="nav-item mb-2"><a href="actividades.html" class="nav-link text-white"><i class="bi bi-calendar-check-fill"></i>Actividades</a></li>
+      <li class="nav-item mb-2"><a href="reportes.html" class="nav-link text-white"><i class="bi bi-bar-chart-fill"></i>Reportes</a></li>
+    </ul>
+  </div>
+
+  <div class="contenido p-4 w-100">
+    <h1 class="mb-4">Gestion de Clientes</h1>
+
+    <div class="card shadow p-4 mb-4">
+      <form onsubmit="guardar(event)">
+        <input type="hidden" id="editId">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Codigo Cliente</label>
+            <input type="text" id="CodigoCliente" class="form-control" required>
+          </div>
+          <div class="col-md-8 mb-3">
+            <label class="form-label">Nombre Comercial</label>
+            <input type="text" id="NombreComercial" class="form-control" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Telefono</label>
+            <input type="text" id="Telefono" class="form-control">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Celular</label>
+            <input type="text" id="Celular" class="form-control">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Correo</label>
+            <input type="email" id="Correo" class="form-control">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Persona de Contacto</label>
+            <input type="text" id="PersonaContacto" class="form-control">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Division (Tipo Cliente)</label>
+            <select id="DivisionClienteID" class="form-select" required></select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Direccion</label>
+          <textarea id="Direccion" class="form-control"></textarea>
+        </div>
+        <button class="btn btn-primary" id="btnGuardar">Guardar Cliente</button>
+        <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpiar</button>
+      </form>
+    </div>
+
+    <div class="card shadow p-4">
+      <h3 class="mb-3">Lista de Clientes</h3>
+      <table class="table table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Codigo</th><th>Nombre</th><th>Telefono</th><th>Correo</th><th>Division</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  async function init() {
+    const divisiones = await apiGet('/api/catalogos/divisioncliente');
+    fillSelect(document.getElementById('DivisionClienteID'), divisiones, catId, catNombre, 'Seleccione...');
+    listar();
+  }
+
+  async function listar() {
+    const clientes = await apiGet('/api/clientes');
+    document.getElementById('tabla').innerHTML = clientes.map(c => `
+      <tr>
+        <td>${esc(c.CodigoCliente)}</td>
+        <td>${esc(c.NombreComercial)}</td>
+        <td>${esc(c.Telefono || '')}</td>
+        <td>${esc(c.Correo || '')}</td>
+        <td>${esc(c.Division)}</td>
+        <td>
+          <button class="btn btn-warning btn-sm" onclick='editar(${JSON.stringify(c)})'>Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminar(${c.ClienteID})">Eliminar</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function guardar(e) {
+    e.preventDefault();
+    const id = document.getElementById('editId').value;
+    const body = {
+      CodigoCliente: val('CodigoCliente'),
+      NombreComercial: val('NombreComercial'),
+      Telefono: val('Telefono'),
+      Celular: val('Celular'),
+      Correo: val('Correo'),
+      PersonaContacto: val('PersonaContacto'),
+      Direccion: val('Direccion'),
+      DivisionClienteID: parseInt(val('DivisionClienteID'), 10)
+    };
+    try {
+      if (id) {
+        await apiSend('/api/clientes/' + id, 'PUT', body);
+        aviso('Cliente actualizado.');
+      } else {
+        await apiSend('/api/clientes', 'POST', body);
+        aviso('Cliente creado.');
+      }
+      resetForm();
+      listar();
+    } catch (err) { aviso(err.message, 'danger'); }
+  }
+
+  function editar(c) {
+    document.getElementById('editId').value = c.ClienteID;
+    set('CodigoCliente', c.CodigoCliente);
+    set('NombreComercial', c.NombreComercial);
+    set('Telefono', c.Telefono);
+    set('Celular', c.Celular);
+    set('Correo', c.Correo);
+    set('PersonaContacto', c.PersonaContacto);
+    set('Direccion', c.Direccion);
+    const sel = document.getElementById('DivisionClienteID');
+    [...sel.options].forEach(o => { if (o.textContent === c.Division) sel.value = o.value; });
+    document.getElementById('CodigoCliente').disabled = true;
+    document.getElementById('btnGuardar').textContent = 'Actualizar Cliente';
+  }
+
+  async function eliminar(id) {
+    if (!confirm('Eliminar este cliente?')) return;
+    try { await apiSend('/api/clientes/' + id, 'DELETE'); aviso('Cliente eliminado.'); listar(); }
+    catch (err) { aviso(err.message, 'danger'); }
+  }
+
+  function resetForm() {
+    document.querySelector('form').reset();
+    document.getElementById('editId').value = '';
+    document.getElementById('CodigoCliente').disabled = false;
+    document.getElementById('btnGuardar').textContent = 'Guardar Cliente';
+  }
+
+  const val = id => document.getElementById(id).value || null;
+  const set = (id, v) => document.getElementById(id).value = v || '';
+
+  init();
+</script>
+</body>
+</html>

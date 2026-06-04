@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividades - CRM Innovacion</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="d-flex">
+  <div class="sidebar p-3">
+    <h2 class="text-white text-center mb-4">CRM</h2>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-2"><a href="dashboard.html" class="nav-link text-white"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+      <li class="nav-item mb-2"><a href="clientes.html" class="nav-link text-white"><i class="bi bi-people-fill"></i>Clientes</a></li>
+      <li class="nav-item mb-2"><a href="oportunidades.html" class="nav-link text-white"><i class="bi bi-briefcase-fill"></i>Oportunidades</a></li>
+      <li class="nav-item mb-2"><a href="actividades.html" class="nav-link text-white active"><i class="bi bi-calendar-check-fill"></i>Actividades</a></li>
+      <li class="nav-item mb-2"><a href="reportes.html" class="nav-link text-white"><i class="bi bi-bar-chart-fill"></i>Reportes</a></li>
+    </ul>
+  </div>
+
+  <div class="contenido p-4 w-100">
+    <h1 class="mb-4">Gestion de Actividades</h1>
+
+    <div class="card shadow p-4 mb-4">
+      <form onsubmit="crear(event)">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Cliente</label>
+            <select id="ClienteID" class="form-select" required></select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Tipo Actividad</label>
+            <select id="TipoActividadID" class="form-select" required onchange="cambioTipo()"></select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Asunto</label>
+            <select id="AsuntoActividadID" class="form-select"></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Responsable</label>
+            <select id="ResponsableID" class="form-select" required></select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Contacto</label>
+            <input type="text" id="ContactoNombre" class="form-control">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Telefono</label>
+            <input type="text" id="Telefono" class="form-control">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Fecha</label>
+            <input type="date" id="Fecha" class="form-control" required>
+          </div>
+          <div class="col-md-2 mb-3">
+            <label class="form-label">Hora Inicio</label>
+            <input type="time" id="HoraInicio" class="form-control">
+          </div>
+          <div class="col-md-2 mb-3">
+            <label class="form-label">Hora Final</label>
+            <input type="time" id="HoraFinal" class="form-control">
+          </div>
+          <div class="col-md-2 mb-3">
+            <label class="form-label">Duracion (min)</label>
+            <input type="number" id="DuracionMinutos" class="form-control">
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Prioridad</label>
+            <select id="PrioridadID" class="form-select" required></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Finalizacion</label>
+            <select id="FinalizacionActividadID" class="form-select" required></select>
+          </div>
+          <div class="col-md-8 mb-3">
+            <label class="form-label">Comentario</label>
+            <input type="text" id="Comentario" class="form-control">
+          </div>
+        </div>
+
+        <div id="grupoTarea" class="row d-none">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Estado de Tarea</label>
+            <select id="EstadoTareaID" class="form-select"></select>
+          </div>
+        </div>
+
+        <div id="grupoReunion" class="row d-none">
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Calle</label>
+            <input type="text" id="Calle" class="form-control">
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Ciudad</label>
+            <input type="text" id="Ciudad" class="form-control">
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Sala</label>
+            <input type="text" id="Sala" class="form-control">
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Estado de Reunion</label>
+            <select id="EstadoReunionID" class="form-select"></select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary">Guardar Actividad</button>
+      </form>
+    </div>
+
+    <div class="card shadow p-4">
+      <h3 class="mb-3">Lista de Actividades</h3>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-dark">
+            <tr><th>No.</th><th>Cliente</th><th>Tipo</th><th>Asunto</th><th>Responsable</th><th>Fecha</th><th>Prioridad</th><th>Finalizacion</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  let tipos = [];
+
+  async function init() {
+    const [clientes, tp, asuntos, empleados, prioridades, finaliz, estTarea, estReunion] = await Promise.all([
+      apiGet('/api/clientes'),
+      apiGet('/api/catalogos/tipoactividad'),
+      apiGet('/api/catalogos/asuntoactividad'),
+      apiGet('/api/empleados'),
+      apiGet('/api/catalogos/prioridad'),
+      apiGet('/api/catalogos/finalizacionactividad'),
+      apiGet('/api/catalogos/estadotarea'),
+      apiGet('/api/catalogos/estadoreunion')
+    ]);
+    tipos = tp;
+    fillSelect(document.getElementById('ClienteID'), clientes, c => c.ClienteID, c => c.NombreComercial, 'Seleccione...');
+    fillSelect(document.getElementById('TipoActividadID'), tipos, catId, catNombre, 'Seleccione...');
+    fillSelect(document.getElementById('AsuntoActividadID'), asuntos, catId, catNombre, '(ninguno)');
+    fillSelect(document.getElementById('ResponsableID'), empleados, e => e.EmpleadoID, e => e.Nombre, 'Seleccione...');
+    fillSelect(document.getElementById('PrioridadID'), prioridades, catId, catNombre, 'Seleccione...');
+    fillSelect(document.getElementById('FinalizacionActividadID'), finaliz, catId, catNombre, 'Seleccione...');
+    fillSelect(document.getElementById('EstadoTareaID'), estTarea, catId, catNombre, 'Seleccione...');
+    fillSelect(document.getElementById('EstadoReunionID'), estReunion, catId, catNombre, 'Seleccione...');
+    listar();
+  }
+
+  function cambioTipo() {
+    const sel = document.getElementById('TipoActividadID');
+    const nombre = sel.options[sel.selectedIndex]?.textContent || '';
+    document.getElementById('grupoTarea').classList.toggle('d-none', nombre !== 'Tarea');
+    document.getElementById('grupoReunion').classList.toggle('d-none', nombre !== 'Reunion');
+  }
+
+  async function listar() {
+    const acts = await apiGet('/api/actividades');
+    document.getElementById('tabla').innerHTML = acts.map(a => `
+      <tr>
+        <td>${a.NumeroActividad}</td>
+        <td>${esc(a.Cliente)}</td>
+        <td>${esc(a.Tipo)}</td>
+        <td>${esc(a.Asunto || '')}</td>
+        <td>${esc(a.Responsable)}</td>
+        <td>${a.Fecha ? a.Fecha.substring(0,10) : ''}</td>
+        <td>${esc(a.Prioridad)}</td>
+        <td>${esc(a.Finalizacion)}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="eliminar(${a.ActividadID})">Eliminar</button></td>
+      </tr>`).join('');
+  }
+
+  async function crear(e) {
+    e.preventDefault();
+    const body = {
+      ClienteID: int('ClienteID'),
+      ContactoNombre: val('ContactoNombre'),
+      Telefono: val('Telefono'),
+      TipoActividadID: int('TipoActividadID'),
+      AsuntoActividadID: int('AsuntoActividadID'),
+      ResponsableID: int('ResponsableID'),
+      Fecha: val('Fecha'),
+      HoraInicio: val('HoraInicio'),
+      HoraFinal: val('HoraFinal'),
+      DuracionMinutos: int('DuracionMinutos'),
+      PrioridadID: int('PrioridadID'),
+      Comentario: val('Comentario'),
+      FinalizacionActividadID: int('FinalizacionActividadID'),
+      EstadoTareaID: int('EstadoTareaID'),
+      Calle: val('Calle'),
+      Ciudad: val('Ciudad'),
+      Sala: val('Sala'),
+      EstadoReunionID: int('EstadoReunionID')
+    };
+    try {
+      await apiSend('/api/actividades', 'POST', body);
+      aviso('Actividad creada.');
+      document.querySelector('form').reset();
+      cambioTipo();
+      listar();
+    } catch (err) { aviso(err.message, 'danger'); }
+  }
+
+  async function eliminar(id) {
+    if (!confirm('Eliminar esta actividad?')) return;
+    try { await apiSend('/api/actividades/' + id, 'DELETE'); aviso('Actividad eliminada.'); listar(); }
+    catch (err) { aviso(err.message, 'danger'); }
+  }
+
+  const val = id => document.getElementById(id).value || null;
+  const int = id => { const v = document.getElementById(id).value; return v ? parseInt(v, 10) : null; };
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oportunidades - CRM Innovacion</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="d-flex">
+  <div class="sidebar p-3">
+    <h2 class="text-white text-center mb-4">CRM</h2>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-2"><a href="dashboard.html" class="nav-link text-white"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+      <li class="nav-item mb-2"><a href="clientes.html" class="nav-link text-white"><i class="bi bi-people-fill"></i>Clientes</a></li>
+      <li class="nav-item mb-2"><a href="oportunidades.html" class="nav-link text-white active"><i class="bi bi-briefcase-fill"></i>Oportunidades</a></li>
+      <li class="nav-item mb-2"><a href="actividades.html" class="nav-link text-white"><i class="bi bi-calendar-check-fill"></i>Actividades</a></li>
+      <li class="nav-item mb-2"><a href="reportes.html" class="nav-link text-white"><i class="bi bi-bar-chart-fill"></i>Reportes</a></li>
+    </ul>
+  </div>
+
+  <div class="contenido p-4 w-100">
+    <h1 class="mb-4">Gestion de Oportunidades</h1>
+
+    <div class="card shadow p-4 mb-4">
+      <form onsubmit="crear(event)">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Nombre Oportunidad</label>
+            <input type="text" id="Nombre" class="form-control" required>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Tipo</label>
+            <select id="TipoOportunidadID" class="form-select" required></select>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Cliente</label>
+            <select id="ClienteID" class="form-select" required></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Gestor Comercial</label>
+            <select id="ComercialID" class="form-select" required></select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Asistente (opcional)</label>
+            <select id="AsistenteID" class="form-select"></select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Gerente (opcional)</label>
+            <select id="GerenteID" class="form-select"></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Etapa</label>
+            <select id="EtapaID" class="form-select" required></select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Fecha Inicio</label>
+            <input type="date" id="FechaInicio" class="form-control" required>
+          </div>
+          <div class="col-md-2 mb-3">
+            <label class="form-label">Cierre Planif.</label>
+            <input type="number" id="CierrePlanificado" class="form-control" value="0">
+          </div>
+          <div class="col-md-2 mb-3">
+            <label class="form-label">Unidad</label>
+            <select id="UnidadCierreID" class="form-select" required></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Monto Potencial</label>
+            <input type="number" step="0.01" id="MontoPotencial" class="form-control" value="0">
+          </div>
+          <div class="col-md-8 mb-3">
+            <label class="form-label">Nombre de Contacto</label>
+            <input type="text" id="ContactoNombre" class="form-control">
+          </div>
+        </div>
+        <button class="btn btn-success">Guardar Oportunidad</button>
+      </form>
+    </div>
+
+    <div class="card shadow p-4">
+      <h3 class="mb-3">Lista de Oportunidades</h3>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>No.</th><th>Nombre</th><th>Cliente</th><th>Gestor</th><th>Etapa</th>
+              <th>%</th><th>Estado</th><th>Resultado</th><th>Potencial</th><th>Ponderado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalEtapa" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Cambiar etapa</h5></div>
+    <div class="modal-body">
+      <select id="nuevaEtapa" class="form-select"></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarEtapa()">Aplicar</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="modalCerrar" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Cerrar oportunidad</h5></div>
+    <div class="modal-body">
+      <p class="text-muted small">Regla: solo se puede cerrar si el avance esta en 100% (Acuerdo de Cierre) y el comentario es obligatorio.</p>
+      <div class="mb-3">
+        <label class="form-label">Resultado</label>
+        <select id="resultadoCierre" class="form-select">
+          <option value="Ganado">Ganado</option>
+          <option value="Perdido">Perdido</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Comentario</label>
+        <textarea id="comentarioCierre" class="form-control"></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Fecha de Cierre</label>
+        <input type="date" id="fechaCierre" class="form-control">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarCierre()">Cerrar oportunidad</button>
+    </div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="api.js"></script>
+<script>
+  let etapas = [], opActual = null;
+  let modalEtapa, modalCerrar;
+
+  async function init() {
+    modalEtapa = new bootstrap.Modal(document.getElementById('modalEtapa'));
+    modalCerrar = new bootstrap.Modal(document.getElementById('modalCerrar'));
+
+    const [tipos, clientes, empleados, unidades, et] = await Promise.all([
+      apiGet('/api/catalogos/tipooportunidad'),
+      apiGet('/api/clientes'),
+      apiGet('/api/empleados'),
+      apiGet('/api/catalogos/unidadcierre'),
+      apiGet('/api/catalogos/etapa')
+    ]);
+    etapas = et;
+
+    fillSelect(document.getElementById('TipoOportunidadID'), tipos, catId, catNombre, 'Seleccione...');
+    fillSelect(document.getElementById('ClienteID'), clientes, c => c.ClienteID, c => c.NombreComercial, 'Seleccione...');
+    fillSelect(document.getElementById('ComercialID'), empleados, e => e.EmpleadoID, e => e.Nombre + ' (' + e.Rol + ')', 'Seleccione...');
+    fillSelect(document.getElementById('AsistenteID'), empleados, e => e.EmpleadoID, e => e.Nombre, '(ninguno)');
+    fillSelect(document.getElementById('GerenteID'), empleados, e => e.EmpleadoID, e => e.Nombre, '(ninguno)');
+    fillSelect(document.getElementById('UnidadCierreID'), unidades, catId, catNombre, 'Seleccione...');
+    fillSelect(document.getElementById('EtapaID'), etapas, catId, e => e.Nombre + ' (' + e.Porcentaje + '%)', 'Seleccione...');
+    fillSelect(document.getElementById('nuevaEtapa'), etapas, catId, e => e.Nombre + ' (' + e.Porcentaje + '%)');
+    listar();
+  }
+
+  async function listar() {
+    const ops = await apiGet('/api/oportunidades');
+    document.getElementById('tabla').innerHTML = ops.map(o => `
+      <tr>
+        <td>${o.NumeroOportunidad}</td>
+        <td>${esc(o.Nombre)}</td>
+        <td>${esc(o.Cliente)}</td>
+        <td>${esc(o.Gestor)}</td>
+        <td>${esc(o.Etapa)}</td>
+        <td>${o.PorcentajeAvance}%</td>
+        <td>${esc(o.Estado)}</td>
+        <td>${esc(o.Resultado)}</td>
+        <td>${money(o.MontoPotencial)}</td>
+        <td>${money(o.MontoPonderado)}</td>
+        <td class="text-nowrap">
+          <button class="btn btn-info btn-sm" onclick="abrirEtapa(${o.OportunidadID})">Etapa</button>
+          <button class="btn btn-success btn-sm" onclick="abrirCerrar(${o.OportunidadID})">Cerrar</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminar(${o.OportunidadID})">Eliminar</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function crear(e) {
+    e.preventDefault();
+    const body = {
+      Nombre: val('Nombre'),
+      TipoOportunidadID: int('TipoOportunidadID'),
+      ClienteID: int('ClienteID'),
+      ContactoNombre: val('ContactoNombre'),
+      ComercialID: int('ComercialID'),
+      AsistenteID: int('AsistenteID'),
+      GerenteID: int('GerenteID'),
+      EtapaID: int('EtapaID'),
+      FechaInicio: val('FechaInicio'),
+      CierrePlanificado: int('CierrePlanificado') || 0,
+      UnidadCierreID: int('UnidadCierreID'),
+      MontoPotencial: parseFloat(val('MontoPotencial')) || 0
+    };
+    try {
+      await apiSend('/api/oportunidades', 'POST', body);
+      aviso('Oportunidad creada.');
+      document.querySelector('form').reset();
+      listar();
+    } catch (err) { aviso(err.message, 'danger'); }
+  }
+
+  function abrirEtapa(id) { opActual = id; modalEtapa.show(); }
+  async function confirmarEtapa() {
+    try {
+      await apiSend('/api/oportunidades/' + opActual + '/etapa', 'PUT', { EtapaID: int('nuevaEtapa') });
+      modalEtapa.hide(); aviso('Etapa actualizada (el trigger recalculo % y monto).'); listar();
+    } catch (err) { aviso(err.message, 'danger'); }
+  }
+
+  function abrirCerrar(id) { opActual = id; modalCerrar.show(); }
+  async function confirmarCierre() {
+    const body = {
+      Resultado: val('resultadoCierre'),
+      Comentario: val('comentarioCierre'),
+      FechaCierre: val('fechaCierre')
+    };
+    try {
+      await apiSend('/api/oportunidades/' + opActual + '/cerrar', 'PUT', body);
+      modalCerrar.hide(); aviso('Oportunidad cerrada.'); listar();
+    } catch (err) { aviso(err.message, 'danger'); }
+  }
+
+  async function eliminar(id) {
+    if (!confirm('Eliminar esta oportunidad?')) return;
+    try { await apiSend('/api/oportunidades/' + id, 'DELETE'); aviso('Oportunidad eliminada.'); listar(); }
+    catch (err) { aviso(err.message, 'danger'); }
+  }
+
+  const val = id => document.getElementById(id).value || null;
+  const int = id => { const v = document.getElementById(id).value; return v ? parseInt(v, 10) : null; };
+
+  init();
+</script>
+</body>
+</html>
